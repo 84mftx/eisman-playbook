@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Eisman Playbook — Live Lookup v10</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #151f32;
+      --surface-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --danger: #f43f5e;
+      --warn: #f59e0b;
+      --ok: #10b981;
+      --border: #2a3950;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 88px; line-height: 1.5; }
+    header { position: sticky; top: 0; z-index: 20; background: rgba(11, 17, 32, 0.94); backdrop-filter: blur(10px); padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    header h1 { font-size: 1.08rem; font-weight: 700; letter-spacing: -0.01em; }
+    .badge { font-size: 0.7rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.3); }
+    main { max-width: 680px; margin: 0 auto; padding: 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .pill { font-size: 0.68rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; }
+    .p-red { background: rgba(244, 63, 94, 0.2); color: var(--danger); }
+    .p-amber { background: rgba(245, 158, 11, 0.2); color: var(--warn); }
+    .p-green { background: rgba(16, 185, 129, 0.2); color: var(--ok); }
+    .muted { color: var(--muted); font-size: 0.85rem; margin-bottom: 10px; }
+    .metric { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-top: 1px solid var(--border); font-size: 0.87rem; }
+    .metric span:first-child { color: var(--muted); }
+    .metric span:last-child { font-weight: 600; }
+    .slider-block { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 10px; }
+    .slider-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; font-weight: 600; margin-bottom: 6px; }
+    .slider-val { color: var(--accent); font-weight: 700; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; height: 6px; }
+    .slider-scale { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+    label.lbl { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin: 12px 0 5px; }
+    input[type="text"], input[type="password"], input[type="number"], select, textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 11px; border-radius: 10px; font-size: 0.94rem; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .input-group { display: flex; gap: 8px; }
+    .input-group input { flex: 1; }
+    .btn-fetch { background: var(--accent); color: #0b1120; border: none; border-radius: 10px; padding: 0 16px; font-weight: 700; font-size: 0.88rem; cursor: pointer; white-space: nowrap; }
+    .btn-fetch:disabled { opacity: 0.5; cursor: wait; }
+    .chk { display: flex; align-items: flex-start; gap: 10px; padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; margin-top: 8px; cursor: pointer; font-size: 0.86rem; }
+    .chk input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); flex-shrink: 0; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; background: var(--accent); color: #0b1120; font-weight: 700; font-size: 0.94rem; margin-top: 14px; cursor: pointer; }
+    .btn-sec { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); margin-top: 8px; }
+    .btn-del { background: rgba(244, 63, 94, 0.18); color: var(--danger); padding: 6px 10px; font-size: 0.78rem; width: auto; margin-top: 8px; }
+    .bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; margin: 12px 0; background: var(--bg); }
+    .verdict { padding: 12px; border-radius: 10px; margin-top: 12px; font-weight: 700; font-size: 0.88rem; text-align: center; }
+    .saved { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 10px; }
+    .breached { text-decoration: line-through; color: var(--danger); font-weight: 700; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+    .stat-box small { display: block; color: var(--muted); font-size: 0.74rem; }
+    .stat-box strong { font-size: 1.05rem; color: var(--text); }
+    .preset-btn { background: var(--bg); border: 1px solid var(--border); color: var(--muted); font-size: 0.75rem; font-weight: 700; padding: 5px 10px; border-radius: 8px; cursor: pointer; }
+    .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .preset-btn.key-ready { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.45); color: var(--ok); }
+    .status-msg { font-size: 0.8rem; margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
+    .raw-pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .raw-tag { font-size: 0.72rem; background: var(--surface-2); border: 1px solid var(--border); padding: 3px 8px; border-radius: 6px; color: var(--text); }
+    .api-drawer { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(11, 17, 32, 0.96); backdrop-filter: blur(10px); border-top: 1px solid var(--border); display: flex; padding: 8px 0 12px; z-index: 20; }
+    .nav-btn { flex: 1; background: none; border: none; color: var(--muted); font-size: 0.75rem; font-weight: 600; cursor: pointer; padding: 4px 0; }
+    .nav-btn.active { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Eisman Playbook</h1>
+    <span class="badge">Live Lookup v10</span>
+  </header>
+  <main id="app-root"></main>
+  <nav id="app-nav"></nav>
+
+  <script>
+    const tabs = [
+      { id: 'macro', label: 'Macro Risk' },
+      { id: 'dca', label: 'DCA & Rates' },
+      { id: 'screener', label: 'Cheap vs Trap' },
+      { id: 'thesis', label: 'Thesis Creep' }
+    ];
+
+    let activeTab = 'screener';
+    let showApiConfig = false;
+    let memStore = {};
+
+    const state = {
+      aiShare: 60,
+      shillerPE: 38.4,
+      leverageRisk: 65,
+      macroStatus: 'Tap Sync Live to pull live market proxies from FMP.',
+      macroRaw: null,
+      monthlyAmt: 1000,
+      equitySplit: 80,
+      nasdaqTilt: 25,
+      years: 10,
+      ticker: '',
+      companyName: '',
+      sectorName: '',
+      yardstick: 'Forward P/E',
+      forwardPE: 18,
+      histPE: 24,
+      roe: 19,
+      earningsGrowth: 12,
+      aiThreat: 2,
+      rawMetrics: null,
+      lookupStatus: 'Enter any ticker and tap Auto-Fill.'
+    };
+
+    const KEY_ALIASES = ['eisman_fmp_key', 'eisman_api_key', 'fmp_api_key', 'FMP_API_KEY'];
+
+    function getStore(key, fallback) {
+      try {
+        const val = localStorage.getItem(key);
+        if (val !== null) {
+          try { return JSON.parse(val); } catch (e) { return val; }
+        }
+      } catch (e) {}
+      try {
+        const sval = sessionStorage.getItem(key);
+        if (sval !== null) {
+          try { return JSON.parse(sval); } catch (e) { return sval; }
+        }
+      } catch (e) {}
+      return memStore[key] !== undefined ? memStore[key] : fallback;
+    }
+
+    function setStore(key, data) {
+      memStore[key] = data;
+      const serialized = typeof data === 'string' ? data : JSON.stringify(data);
+      try { localStorage.setItem(key, serialized); } catch (e) {}
+      try { sessionStorage.setItem(key, serialized); } catch (e) {}
+    }
+
+    function findSavedApiKey() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const qKey = params.get('apikey') || params.get('key');
+        if (qKey && qKey.trim()) {
+          saveApiKeyEverywhere(qKey.trim());
+          return qKey.trim();
+        }
+        if (window.location.hash && window.location.hash.includes('key=')) {
+          const hParams = new URLSearchParams(window.location.hash.slice(1));
+          const hKey = hParams.get('key');
+          if (hKey && hKey.trim()) {
+            saveApiKeyEverywhere(hKey.trim());
+            return hKey.trim();
+          }
+        }
+      } catch (e) {}
+
+      for (const alias of KEY_ALIASES) {
+        const found = getStore(alias, '');
+        if (typeof found === 'string' && found.trim().length > 4) {
+          return found.trim();
+        }
+      }
+
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && (k.toLowerCase().includes('fmp') || k.toLowerCase().includes('api_key'))) {
+            const raw = localStorage.getItem(k);
+            const cleaned = raw ? raw.replace(/^"|"$/g, '').trim() : '';
+            if (cleaned.length > 4) return cleaned;
+          }
+        }
+      } catch (e) {}
+
+      return '';
+    }
+
+    function saveApiKeyEverywhere(key) {
+      for (const alias of KEY_ALIASES) {
+        setStore(alias, key);
+      }
+      try {
+        if (key) {
+          history.replaceState(null, '', '#key=' + encodeURIComponent(key));
+        } else {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      } catch (e) {}
+    }
+
+    function init() {
+      const existingKey = findSavedApiKey();
+      if (existingKey) {
+        saveApiKeyEverywhere(existingKey);
+        fetchMacroData(true);
+      }
+      renderNav();
+      renderApp();
+    }
+
+    function renderNav() {
+      document.getElementById('app-nav').innerHTML = tabs.map(t =>
+        `<button class="nav-btn ${t.id === activeTab ? 'active' : ''}" onclick="setTab('${t.id}')">${t.label}</button>`
+      ).join('');
+    }
+
+    function setTab(id) {
+      activeTab = id;
+      renderNav();
+      renderApp();
+    }
+
+    function toggleApiBox() {
+      showApiConfig = !showApiConfig;
+      renderApp();
+    }
+
+    function saveApiSettings() {
+      const key = document.getElementById('api-key-input').value.trim();
+      saveApiKeyEverywhere(key);
+      showApiConfig = false;
+      if (key) {
+        fetchMacroData(true);
+      }
+      renderApp();
+    }
+
+    async function fmpFetchJson(url) {
+      const res = await fetch(url);
+      const rawText = await res.text();
+      let data;
+      try {
+        data = JSON.parse(rawText);
+      } catch (e) {
+        const cleanMsg = rawText.replace(/<[^>]*>/g, '').trim();
+        throw new Error(cleanMsg.slice(0, 95) || 'Non-JSON response from FMP');
+      }
+      if (data && typeof data === 'object' && !Array.isArray(data)) {
+        const errText = data['Error Message'] || data['message'] || data['error'];
+        if (errText) throw new Error(errText);
+      }
+      return data;
+    }
+
+    // Fetch one symbol safely; returns null if that specific ticker is restricted on free tier
+    async function tryFetchSymbolBundle(symbol, apiKey) {
+      const base = 'https://financialmodelingprep.com/stable';
+      try {
+        const [profData, ratioData] = await Promise.all([
+          fmpFetchJson(`${base}/profile?symbol=${encodeURIComponent(symbol)}&apikey=${encodeURIComponent(apiKey)}`),
+          fmpFetchJson(`${base}/ratios?symbol=${encodeURIComponent(symbol)}&limit=1&apikey=${encodeURIComponent(apiKey)}`)
+        ]);
+        if (!Array.isArray(profData) || !profData[0]) return null;
+        return {
+          symbol,
+          prof: profData[0],
+          ratio: Array.isArray(ratioData) && ratioData[0] ? ratioData[0] : {}
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Resilient Macro Sync: probes free-tier-eligible candidates so one restricted symbol never aborts the sync
+    async function fetchMacroData(silent = false) {
+      const apiKey = findSavedApiKey();
+      if (!apiKey) {
+        if (!silent) {
+          state.macroStatus = 'Set your FMP API key on the Cheap vs Trap tab first to sync live macro data.';
+          renderApp();
+        }
+        return;
+      }
+
+      const btn = document.getElementById('btn-macro-sync');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Syncing...';
+      }
+      if (!silent) {
+        state.macroStatus = 'Probing FMP free-tier symbols for live macro proxies...';
+        const mBox = document.getElementById('macro-status-text');
+        if (mBox) mBox.textContent = state.macroStatus;
+      }
+
+      try {
+        // FMP free starter list (e.g., AAPL, MSFT, AMZN, GOOGL, META, TSLA, V, JNJ, WMT, PG, NOK, F, GM, INTC, CSCO, T, VZ, PFE)
+        // We fetch in parallel with individual fallbacks so any restricted symbol is gracefully skipped
+        const candidates = ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'META', 'CSCO', 'INTC', 'NOK', 'PG', 'WMT'];
+        const results = await Promise.all(candidates.map(sym => tryFetchSymbolBundle(sym, apiKey)));
+        const valid = results.filter(Boolean);
+
+        if (valid.length === 0) {
+          throw new Error('FMP free tier returned no accessible proxy tickers');
+        }
+
+        const techValid = valid.filter(x => ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'META', 'CSCO', 'INTC', 'NOK'].includes(x.symbol));
+        const defValid = valid.filter(x => ['PG', 'WMT'].includes(x.symbol));
+
+        // 1. AI/Tech Concentration Proxy from accessible mega-cap tech market caps
+        const techCapT = techValid.reduce((sum, x) => sum + (parseFloat(x.prof.marketCap || 0) / 1e12), 0);
+        const estAiShare = techCapT > 0.5
+          ? clamp(Math.round(38 + techCapT * 2.4), 30, 78)
+          : 60;
+
+        // 2. Broad Market Valuation Proxy from average P/E across all accessible tickers
+        const peVals = valid
+          .map(x => parseFloat(x.ratio.priceToEarningsRatio || x.ratio.priceEarningsRatio || x.prof.pe))
+          .filter(v => !isNaN(v) && v > 3 && v < 90);
+        const avgPe = peVals.length > 0
+          ? peVals.reduce((a, b) => a + b, 0) / peVals.length
+          : 31.5;
+        const estCape = clamp(Math.round((avgPe * 1.18) * 10) / 10, 15, 45);
+
+        // 3. Corporate Leverage & Debt-to-Equity Proxy across accessible hardware/infra & corporate issuers
+        const deVals = valid
+          .map(x => parseFloat(x.ratio.debtToEquityRatio || x.ratio.debtEquityRatio))
+          .filter(v => !isNaN(v) && v >= 0 && v < 25);
+        const avgDe = deVals.length > 0
+          ? deVals.reduce((a, b) => a + b, 0) / deVals.length
+          : 1.4;
+        const estLeverage = clamp(Math.round(52 + avgDe * 9), 25, 95);
+
+        state.aiShare = estAiShare;
+        state.shillerPE = estCape;
+        state.leverageRisk = estLeverage;
+
+        state.macroRaw = {
+          symbolsUsed: valid.map(v => v.symbol).join(', '),
+          avgPe: avgPe.toFixed(1) + 'x',
+          avgDe: avgDe.toFixed(2) + 'x D/E',
+          count: valid.length + ' tickers',
+          updated: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        };
+
+        state.macroStatus = `Synced live via FMP (${state.macroRaw.symbolsUsed}) at ${state.macroRaw.updated}.`;
+        if (activeTab === 'macro') renderApp();
+      } catch (err) {
+        state.macroStatus = `Live sync note: ${err.message}. Using baseline values.`;
+        if (activeTab === 'macro') renderApp();
+      }
+    }
+
+    function mapSectorToYardstick(sector, industry) {
+      const s = (sector || '').toLowerCase();
+      const ind = (industry || '').toLowerCase();
+      if (s.includes('financial') || ind.includes('bank') || ind.includes('insurance')) {
+        return 'Price / Tangible Book';
+      }
+      if (s.includes('industrial') || s.includes('energy') || s.includes('material') || s.includes('utilit') || s.includes('communication')) {
+        return 'EV / EBITDA';
+      }
+      return 'Forward P/E';
+    }
+
+    function extractRoePercent(ratioObj, kmObj) {
+      const candidates = [
+        ratioObj && ratioObj.returnOnEquity,
+        ratioObj && ratioObj.returnOnEquityTTM,
+        kmObj && kmObj.returnOnEquity,
+        kmObj && kmObj.returnOnEquityTTM,
+        kmObj && kmObj.roe
+      ];
+      for (const raw of candidates) {
+        const num = parseFloat(raw);
+        if (!isNaN(num) && num !== 0) {
+          return Math.abs(num) <= 2 ? num * 100 : num;
+        }
+      }
+      return 0;
+    }
+
+    async function fetchTickerData() {
+      const inputEl = document.getElementById('sc-tick');
+      const symbol = (inputEl ? inputEl.value : state.ticker).trim().toUpperCase();
+      if (!symbol) {
+        state.lookupStatus = 'Please enter a ticker symbol first (e.g., AAPL, MSFT, NOK).';
+        updateStatusBox();
+        return;
+      }
+      state.ticker = symbol;
+
+      const apiKey = findSavedApiKey();
+      if (!apiKey) {
+        showApiConfig = true;
+        state.lookupStatus = 'Paste your free Financial Modeling Prep (FMP) API key below to enable live lookups.';
+        renderApp();
+        return;
+      }
+
+      const btn = document.getElementById('btn-lookup');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Fetching...';
+      }
+      state.lookupStatus = `Fetching live FMP fundamentals for ${symbol}...`;
+      updateStatusBox();
+
+      try {
+        await fetchFromFMP(symbol, apiKey);
+      } catch (err) {
+        state.rawMetrics = null;
+        state.lookupStatus = `Lookup failed for ${symbol}: ${err.message}.`;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Auto-Fill';
+        }
+        updateStatusBox();
+      }
+    }
+
+    async function fetchFromFMP(symbol, apiKey) {
+      const base = 'https://financialmodelingprep.com/stable';
+      const [profData, ratioData, kmData, growthData] = await Promise.all([
+        fmpFetchJson(`${base}/profile?symbol=${encodeURIComponent(symbol)}&apikey=${encodeURIComponent(apiKey)}`),
+        fmpFetchJson(`${base}/ratios?symbol=${encodeURIComponent(symbol)}&limit=5&apikey=${encodeURIComponent(apiKey)}`),
+        fmpFetchJson(`${base}/key-metrics?symbol=${encodeURIComponent(symbol)}&limit=1&apikey=${encodeURIComponent(apiKey)}`),
+        fmpFetchJson(`${base}/financial-growth?symbol=${encodeURIComponent(symbol)}&limit=1&apikey=${encodeURIComponent(apiKey)}`)
+      ]);
+
+      if (!Array.isArray(profData) || profData.length === 0) {
+        throw new Error('Symbol not found or restricted on FMP free tier');
+      }
+
+      const prof = profData[0];
+      const ratios = Array.isArray(ratioData) ? ratioData : [];
+      const latestRatio = ratios[0] || {};
+      const latestKm = Array.isArray(kmData) && kmData[0] ? kmData[0] : {};
+      const growth = Array.isArray(growthData) && growthData[0] ? growthData[0] : {};
+
+      const yardstick = mapSectorToYardstick(prof.sector, prof.industry);
+      let currentMult = parseFloat(latestRatio.priceToEarningsRatio || latestRatio.priceEarningsRatio || 18);
+      if (yardstick === 'Price / Tangible Book' && latestRatio.priceToBookRatio) {
+        currentMult = parseFloat(latestRatio.priceToBookRatio);
+      } else if (yardstick === 'EV / EBITDA' && latestRatio.enterpriseValueMultiple) {
+        currentMult = parseFloat(latestRatio.enterpriseValueMultiple);
+      }
+
+      let histAvg = currentMult;
+      if (ratios.length > 1) {
+        const vals = ratios.map(r => {
+          if (yardstick === 'Price / Tangible Book') return parseFloat(r.priceToBookRatio);
+          if (yardstick === 'EV / EBITDA') return parseFloat(r.enterpriseValueMultiple);
+          return parseFloat(r.priceToEarningsRatio || r.priceEarningsRatio);
+        }).filter(v => !isNaN(v) && v > 0 && v < 150);
+        if (vals.length > 0) {
+          histAvg = vals.reduce((a, b) => a + b, 0) / vals.length;
+        }
+      }
+
+      const rawRoePct = extractRoePercent(latestRatio, latestKm);
+      const rawGrowthRaw = parseFloat(growth.epsgrowth || growth.netIncomeGrowth || 0);
+      const rawGrowthPct = isNaN(rawGrowthRaw) ? 0 : (Math.abs(rawGrowthRaw) <= 5 ? rawGrowthRaw * 100 : rawGrowthRaw);
+
+      state.ticker = symbol;
+      state.companyName = prof.companyName || symbol;
+      state.sectorName = prof.sector || 'Unknown Sector';
+      state.yardstick = yardstick;
+
+      const safeMult = isNaN(currentMult) || currentMult <= 0 ? 18 : currentMult;
+      const safeHist = isNaN(histAvg) || histAvg <= 0 ? safeMult : histAvg;
+
+      state.forwardPE = clamp(Math.round(safeMult * 10) / 10, 0.5, 60);
+      state.histPE = clamp(Math.round(safeHist * 10) / 10, 0.5, 60);
+      state.roe = clamp(Math.round(rawRoePct * 10) / 10, -25, 60);
+      state.earningsGrowth = clamp(Math.round(rawGrowthPct * 10) / 10, -25, 50);
+
+      state.rawMetrics = {
+        mult: isNaN(currentMult) ? 'N/A' : currentMult.toFixed(1) + 'x',
+        hist: isNaN(histAvg) ? 'N/A' : histAvg.toFixed(1) + 'x',
+        roe: rawRoePct.toFixed(1) + '%',
+        growth: rawGrowthPct.toFixed(1) + '%',
+        period: latestRatio.date || latestRatio.calendarYear || 'Latest FY'
+      };
+
+      state.lookupStatus = `Loaded ${state.companyName} (${state.sectorName}) via Financial Modeling Prep. Set AI Threat slider manually.`;
+      renderApp();
+    }
+
+    function clamp(val, min, max) {
+      return Math.min(max, Math.max(min, val));
+    }
+
+    function updateStatusBox() {
+      const box = document.getElementById('lookup-status');
+      if (box) box.textContent = state.lookupStatus;
+    }
+
+    function renderApp() {
+      const root = document.getElementById('app-root');
+      if (activeTab === 'macro') {
+        const macroRawHtml = state.macroRaw ? `
+          <div class="raw-pill-row">
+            <span class="raw-tag">Active Proxies: <strong>${state.macroRaw.symbolsUsed}</strong></span>
+            <span class="raw-tag">Avg P/E: <strong>${state.macroRaw.avgPe}</strong></span>
+            <span class="raw-tag">Avg D/E: <strong>${state.macroRaw.avgDe}</strong></span>
+          </div>` : '';
+
+        root.innerHTML = `
+          <div class="card">
+            <div class="row">
+              <strong>Macro Crash Risk Simulator</strong>
+              <span id="macro-overall-pill" class="pill p-red">Elevated Risk</span>
+            </div>
+            <p class="muted">Auto-populated from live FMP-accessible market leaders—or slide manually to stress-test fragility.</p>
+
+            <div class="status-msg" style="margin-bottom:12px;">
+              <div class="row" style="margin-bottom:0;">
+                <span id="macro-status-text">${state.macroStatus}</span>
+                <button id="btn-macro-sync" class="btn-fetch" style="padding:6px 12px; font-size:0.78rem;" onclick="fetchMacroData(false)">Sync Live</button>
+              </div>
+              ${macroRawHtml}
+            </div>
+
+            <div class="slider-block">
+              <div class="slider-head">
+                <span>1. S&amp;P 500 Single-Theme (AI) Exposure</span>
+                <span class="slider-val" id="lbl-ai">${state.aiShare}%</span>
+              </div>
+              <input type="range" id="sl-m-ai" min="15" max="80" step="1" value="${state.aiShare}" oninput="updateMacro('aiShare', this.value)" />
+              <div class="slider-scale"><span>15% (Diversified)</span><span>35% (Mag 7)</span><span>60%+ (2026 Level)</span></div>
+            </div>
+
+            <div class="slider-block">
+              <div class="slider-head">
+                <span>2. Shiller PE (CAPE Ratio)</span>
+                <span class="slider-val" id="lbl-cape">${state.shillerPE}x</span>
+              </div>
+              <input type="range" id="sl-m-cape" min="12" max="45" step="0.2" value="${state.shillerPE}" oninput="updateMacro('shillerPE', this.value)" />
+              <div class="slider-scale"><span>17.8x (Hist. Avg)</span><span>28x (Elevated)</span><span>44x (1999 Peak)</span></div>
+            </div>
+
+            <div class="slider-block">
+              <div class="slider-head">
+                <span>3. Private Credit &amp; Neocloud Leverage</span>
+                <span class="slider-val" id="lbl-lev">${state.leverageRisk}/100</span>
+              </div>
+              <input type="range" id="sl-m-lev" min="10" max="100" step="5" value="${state.leverageRisk}" oninput="updateMacro('leverageRisk', this.value)" />
+              <div class="slider-scale"><span>Low (Post-2008 Banks)</span><span>Building (GPU Debt)</span><span>Systemic Crisis</span></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="stat-box">
+                <small>Estimated Drawdown Risk</small>
+                <strong id="macro-dd" style="color:var(--danger)">-34%</strong>
+              </div>
+              <div class="stat-box">
+                <small>Implied 10-Yr Annual Return</small>
+                <strong id="macro-ret" style="color:var(--warn)">4.8% / yr</strong>
+              </div>
+            </div>
+
+            <button class="btn btn-sec" onclick="resetMacro()">Reset to Dec 2026 Baseline</button>
+          </div>`;
+        document.getElementById('sl-m-ai').value = state.aiShare;
+        document.getElementById('sl-m-cape').value = state.shillerPE;
+        document.getElementById('sl-m-lev').value = state.leverageRisk;
+        calcMacro();
+      } else if (activeTab === 'dca') {
+        root.innerHTML = `
+          <div class="card">
+            <strong>Passive DCA &amp; U.S. Treasury Allocator</strong>
+            <p class="muted">Slide your monthly budget, stock/bond mix, Nasdaq growth tilt, and time horizon. Overseas bonds excluded (0% currency/country risk).</p>
+
+            <div class="slider-block">
+              <div class="slider-head">
+                <span>Monthly Contribution</span>
+                <span class="slider-val" id="lbl-amt">$${state.monthlyAmt.toLocaleString()} / mo</span>
+              </div>
+              <input type="range" min="100" max="10000" step="100" value="${state.monthlyAmt}" oninput="updateDCA('monthlyAmt', this.value)" />
+              <div class="slider-scale"><span>$100</span><span>$2,500</span><span>$5,000</span><span>$10,000</span></div>
+            </div>
+
+            <div class="slider-block">
+              <div class="slider-head">
+                <span>Stocks vs. Short-Term U.S. Treasuries</span>
+                <span class="slider-val" id="lbl-eq">${state.equitySplit}% Stocks / ${100 - state.equitySplit}% T-Bills</span>
+              </div>
+              <input type="range" min="20" max="100" step="5" value="${state.equitySplit}" oninput="updateDCA('equitySplit', this.value)" />
+              <div class="slider-scale"><span>20% Stocks (Defensive)</span><span>60%</span><span>100% Stocks</span></div>
+            </div>
+
+            <div class="slider-block">
+              <div class="slider-head">
+                <span>Nasdaq 100 Tilt (Within Equity Sleeve)</span>
+                <span class="slider-val" id="lbl-qqq">${state.nasdaqTilt}% of Stocks</span>
+              </div>
+              <input type="range" min="0" max="60" step="5" value="${state.nasdaqTilt}" oninput="updateDCA('nasdaqTilt', this.value)" />
+              <div class="slider-scale"><span>0% (Pure S&amp;P 500)</span><span>25% Blend</span><span>60% High Growth</span></div>
+            </div>
+
+            <div class="slider-block">
+              <div class="slider-head">
+                <span>Compounding Horizon</span>
+                <span class="slider-val" id="lbl-yrs">${state.years} Years</span>
+              </div>
+              <input type="range" min="1" max="30" step="1" value="${state.years}" oninput="updateDCA('years', this.value)" />
+              <div class="slider-scale"><span>1 Yr</span><span>10 Yrs</span><span>20 Yrs</span><span>30 Yrs</span></div>
+            </div>
+
+            <div class="bar">
+              <div id="b-sp" style="background:#38bdf8"></div>
+              <div id="b-qqq" style="background:#818cf8"></div>
+              <div id="b-tb" style="background:#10b981"></div>
+            </div>
+
+            <div class="metric"><span>S&amp;P 500 Index ETF</span><span id="v-sp"></span></div>
+            <div class="metric"><span>Nasdaq 100 Growth ETF</span><span id="v-qqq"></span></div>
+            <div class="metric"><span>Short-Term U.S. Treasuries (4.1% yield)</span><span id="v-tb"></span></div>
+
+            <div class="grid-2">
+              <div class="stat-box">
+                <small>Total Principal Contributed</small>
+                <strong id="dca-prin">$120,000</strong>
+              </div>
+              <div class="stat-box">
+                <small>Projected Portfolio Value</small>
+                <strong id="dca-proj" style="color:var(--ok)">$178,400</strong>
+              </div>
+            </div>
+          </div>`;
+        calcDCA();
+      } else if (activeTab === 'screener') {
+        const savedKey = findSavedApiKey();
+
+        const apiDrawerHtml = showApiConfig ? `
+          <div class="api-drawer">
+            <div class="row">
+              <strong>Financial Modeling Prep (FMP) API Key</strong>
+              <span class="pill p-green">Shared Storage</span>
+            </div>
+            <p class="muted">Paste your free API key from <strong>financialmodelingprep.com</strong>. Once saved, both Macro Risk and Cheap vs Trap load automatically.</p>
+            <input type="password" id="api-key-input" value="${savedKey}" placeholder="Paste your FMP API key here..." />
+            <button class="btn" onclick="saveApiSettings()">Save FMP Key</button>
+          </div>` : '';
+
+        const rawBadgesHtml = state.rawMetrics ? `
+          <div class="raw-pill-row">
+            <span class="raw-tag">Raw Multiple: <strong>${state.rawMetrics.mult}</strong></span>
+            <span class="raw-tag">5Y Avg: <strong>${state.rawMetrics.hist}</strong></span>
+            <span class="raw-tag">Raw ROE: <strong>${state.rawMetrics.roe}</strong></span>
+            <span class="raw-tag">Raw EPS Growth: <strong>${state.rawMetrics.growth}</strong></span>
+            <span class="raw-tag">Period: <strong>${state.rawMetrics.period}</strong></span>
+          </div>` : '';
+
+        root.innerHTML = `
+          <div class="card">
+            <div class="row">
+              <strong>Three-Pillar "Cheap vs. Trap" Scorer</strong>
+              <button class="preset-btn ${savedKey ? 'key-ready' : ''}" onclick="toggleApiBox()">${savedKey ? 'API Key: Ready' : 'Set API Key'}</button>
+            </div>
+            ${apiDrawerHtml}
+
+            <label class="lbl">Ticker Symbol (Live FMP Auto-Fill)</label>
+            <div class="input-group">
+              <input type="text" id="sc-tick" value="${state.ticker}" placeholder="e.g., AAPL, MSFT, NOK, GOOGL" onkeydown="if(event.key==='Enter') fetchTickerData()" />
+              <button id="btn-lookup" class="btn-fetch" onclick="fetchTickerData()">Auto-Fill</button>
+            </div>
+            <div class="status-msg">
+              <div id="lookup-status">${state.lookupStatus}</div>
+              ${rawBadgesHtml}
+            </div>
+
+            <label class="lbl">Sector Valuation Yardstick ("The Mafia's Metric")</label>
+            <select id="sc-yard" onchange="state.yardstick=this.value">
+              <option value="Forward P/E" ${state.yardstick === 'Forward P/E' ? 'selected' : ''}>Tech / Staples / Growth &rarr; Forward P/E</option>
+              <option value="Price / Tangible Book" ${state.yardstick === 'Price / Tangible Book' ? 'selected' : ''}>Banks / Financials &rarr; Price to Tangible Book</option>
+              <option value="EV / EBITDA" ${state.yardstick === 'EV / EBITDA' ? 'selected' : ''}>Capital-Intensive / Telecom / Industrials &rarr; EV / EBITDA</option>
+            </select>
+
+            <div class="slider-block">
+              <div class="slider-head">
+                <span>1. Current Multiple vs. Historical Avg</span>
+                <span class="slider-val" id="lbl-pe">${state.forwardPE}x vs ${state.histPE}x avg</span>
+              </div>
+              <input type="range" id="sl-fpe" min="0.5" max="60" step="0.5" value="${state.forwardPE}" oninput="updateScreener('forwardPE', this.value)" />
+              <div class="slider-scale"><span>0.5x (Bank P/TBV)</span><span>20x</span><span>60x (Capped)</span></div>
+            </div>
+
+            <div class="slider-block">
+              <div class="slider-head">
+                <span>2. Sustained Return on Equity (Moat Proof)</span>
+                <span class="slider-val" id="lbl-roe">${state.roe}% ROE</span>
+              </div>
+              <input type="range" id="sl-roe" min="-25" max="60" step="0.5" value="${state.roe}" oninput="updateScreener('roe', this.value)" />
+              <div class="slider-scale"><span>-25% (Loss)</span><span>10% (Weak)</span><span>20%+ (JPM / Wide Moat)</span></div>
+            </div>
+
+            <div class="slider-block">
+              <div class="slider-head">
+                <span>3a. Annual Earnings Growth</span>
+                <span class="slider-val" id="lbl-eg">${state.earningsGrowth}% / yr</span>
+              </div>
+              <input type="range" id="sl-eg" min="-25" max="50" step="0.5" value="${state.earningsGrowth}" oninput="updateScreener('earningsGrowth', this.value)" />
+              <div class="slider-scale"><span>-25% (Shrinking)</span><span>10%</span><span>50% (Hypergrowth)</span></div>
+            </div>
+
+            <div class="slider-block">
+              <div class="slider-head">
+                <span>3b. AI Moat Erosion Threat (Manual Judgment)</span>
+                <span class="slider-val" id="lbl-ai-threat">${state.aiThreat} / 5</span>
+              </div>
+              <input type="range" id="sl-ait" min="1" max="5" step="1" value="${state.aiThreat}" oninput="updateScreener('aiThreat', this.value)" />
+              <div class="slider-scale"><span>1 (Protected)</span><span>3 (Moderate)</span><span>5 (Severe AI Disruption)</span></div>
+            </div>
+
+            <div id="sc-verdict" class="verdict p-green">PASS: Genuine Cheap Franchise</div>
+            <button class="btn" onclick="saveEval()">Save Evaluation to Device</button>
+            <div id="eval-list"></div>
+          </div>`;
+        document.getElementById('sl-fpe').value = state.forwardPE;
+        document.getElementById('sl-roe').value = state.roe;
+        document.getElementById('sl-eg').value = state.earningsGrowth;
+        document.getElementById('sl-ait').value = state.aiThreat;
+        calcScreener();
+        renderEvals();
+      } else if (activeTab === 'thesis') {
+        root.innerHTML = `
+          <div class="card">
+            <strong>Thesis Creep Guardrail</strong>
+            <p class="muted">Before buying, write one sentence on why you own it and 1–2 falsifiable triggers that force a sale.</p>
+            <label class="lbl">Ticker</label>
+            <input type="text" id="th-tick" value="${state.ticker}" placeholder="e.g., NVDA" />
+            <label class="lbl">"I own this because..." (1 Sentence)</label>
+            <textarea id="th-sent" rows="2" placeholder="Hyperscaler AI capex continues expanding with strong margins..."></textarea>
+            <label class="lbl">Sell Trigger #1 (Data Point)</label>
+            <input type="text" id="th-t1" placeholder="e.g., Hyperscaler capex guidance slows below 15%" />
+            <label class="lbl">Sell Trigger #2 (Optional Data Point)</label>
+            <input type="text" id="th-t2" placeholder="e.g., Gross margin falls below 70%" />
+            <button class="btn" onclick="saveThesis()">Lock In Thesis &amp; Triggers</button>
+            <div id="th-list"></div>
+          </div>`;
+        renderTheses();
+      }
+    }
+
+    function updateMacro(key, val) {
+      state[key] = parseFloat(val);
+      calcMacro();
+    }
+
+    function resetMacro() {
+      state.aiShare = 60;
+      state.shillerPE = 38.4;
+      state.leverageRisk = 65;
+      state.macroRaw = null;
+      state.macroStatus = 'Reset to Eisman Dec 2026 baseline.';
+      renderApp();
+    }
+
+    function calcMacro() {
+      document.getElementById('lbl-ai').textContent = state.aiShare + '%';
+      document.getElementById('lbl-cape').textContent = state.shillerPE.toFixed(1) + 'x';
+      document.getElementById('lbl-lev').textContent = state.leverageRisk + '/100';
+
+      const dd = Math.min(75, Math.round((state.shillerPE - 14) * 0.8 + (state.aiShare * 0.18) + (state.leverageRisk * 0.12)));
+      const ret = Math.max(1.5, (100 / state.shillerPE) * 2.2 + 1.2).toFixed(1);
+
+      document.getElementById('macro-dd').textContent = '-' + dd + '%';
+      document.getElementById('macro-ret').textContent = ret + '% / yr';
+
+      const pill = document.getElementById('macro-overall-pill');
+      const score = (state.aiShare > 45 ? 1 : 0) + (state.shillerPE > 30 ? 1 : 0) + (state.leverageRisk > 60 ? 1 : 0);
+      if (score >= 2) {
+        pill.className = 'pill p-red';
+        pill.textContent = score + '/3 Signals Flashing';
+      } else if (score === 1) {
+        pill.className = 'pill p-amber';
+        pill.textContent = '1/3 Signals Flashing';
+      } else {
+        pill.className = 'pill p-green';
+        pill.textContent = 'Normal Risk Regime';
+      }
+    }
+
+    function updateDCA(key, val) {
+      state[key] = parseFloat(val);
+      calcDCA();
+    }
+
+    function calcDCA() {
+      const total = state.monthlyAmt;
+      const eqPct = state.equitySplit;
+      const tbPct = 100 - eqPct;
+      const qqqPct = Math.round(eqPct * (state.nasdaqTilt / 100));
+      const spPct = eqPct - qqqPct;
+
+      document.getElementById('lbl-amt').textContent = '$' + total.toLocaleString() + ' / mo';
+      document.getElementById('lbl-eq').textContent = eqPct + '% Stocks / ' + tbPct + '% T-Bills';
+      document.getElementById('lbl-qqq').textContent = state.nasdaqTilt + '% of Stocks';
+      document.getElementById('lbl-yrs').textContent = state.years + (state.years === 1 ? ' Year' : ' Years');
+
+      document.getElementById('b-sp').style.width = spPct + '%';
+      document.getElementById('b-qqq').style.width = qqqPct + '%';
+      document.getElementById('b-tb').style.width = tbPct + '%';
+
+      document.getElementById('v-sp').textContent = '$' + Math.round(total * spPct / 100).toLocaleString() + ' (' + spPct + '%)';
+      document.getElementById('v-qqq').textContent = '$' + Math.round(total * qqqPct / 100).toLocaleString() + ' (' + qqqPct + '%)';
+      document.getElementById('v-tb').textContent = '$' + Math.round(total * tbPct / 100).toLocaleString() + ' (' + tbPct + '%)';
+
+      const blendedAnnual = ((spPct / 100) * 0.075) + ((qqqPct / 100) * 0.09) + ((tbPct / 100) * 0.041);
+      const r = blendedAnnual / 12;
+      const n = state.years * 12;
+      const principal = total * n;
+      const futureVal = r > 0 ? total * ((Math.pow(1 + r, n) - 1) / r) : principal;
+
+      document.getElementById('dca-prin').textContent = '$' + Math.round(principal).toLocaleString();
+      document.getElementById('dca-proj').textContent = '$' + Math.round(futureVal).toLocaleString();
+    }
+
+    function updateScreener(key, val) {
+      state[key] = parseFloat(val);
+      calcScreener();
+    }
+
+    function calcScreener() {
+      document.getElementById('lbl-pe').textContent = state.forwardPE + 'x vs ' + state.histPE + 'x avg';
+      document.getElementById('lbl-roe').textContent = state.roe + '% ROE';
+      document.getElementById('lbl-eg').textContent = state.earningsGrowth + '% / yr';
+      document.getElementById('lbl-ai-threat').textContent = state.aiThreat + ' / 5';
+
+      const peg = state.earningsGrowth > 0 ? (state.forwardPE / state.earningsGrowth) : 99;
+      const p1Cheap = state.forwardPE <= state.histPE * 1.05 || peg <= 1.8;
+      const p2Moat = state.roe >= 15;
+      const p3Safe = state.earningsGrowth >= 5 && state.aiThreat <= 3;
+
+      const box = document.getElementById('sc-verdict');
+      if (p1Cheap && p2Moat && p3Safe) {
+        box.className = 'verdict p-green';
+        box.textContent = 'PASS: Genuine Cheap Franchise (All 3 Pillars Met)';
+      } else {
+        const fails = [];
+        if (!p1Cheap) fails.push('Expensive vs Growth/History');
+        if (!p2Moat) fails.push('Weak Moat (<15% ROE)');
+        if (!p3Safe) fails.push('Earnings/AI Disruption Risk');
+        box.className = 'verdict p-red';
+        box.textContent = 'TRAP WARNING: ' + fails.join(' • ');
+      }
+      return p1Cheap && p2Moat && p3Safe;
+    }
+
+    function saveEval() {
+      const ticker = document.getElementById('sc-tick').value.trim().toUpperCase();
+      if (!ticker) return alert('Enter a ticker symbol.');
+      const passed = calcScreener();
+      const yardstick = document.getElementById('sc-yard').value;
+      const list = getStore('eisman_evals', []);
+      list.unshift({
+        id: Date.now(),
+        ticker,
+        yardstick,
+        passed,
+        summary: `${state.forwardPE}x • ${state.roe}% ROE • ${state.earningsGrowth}% Growth`,
+        date: new Date().toLocaleDateString()
+      });
+      setStore('eisman_evals', list);
+      renderEvals();
+    }
+
+    function delEval(id) {
+      setStore('eisman_evals', getStore('eisman_evals', []).filter(x => x.id !== id));
+      renderEvals();
+    }
+
+    function renderEvals() {
+      const list = getStore('eisman_evals', []);
+      document.getElementById('eval-list').innerHTML = list.map(e => `
+        <div class="saved">
+          <div class="row"><strong>${e.ticker} (${e.yardstick})</strong><span class="pill ${e.passed ? 'p-green' : 'p-red'}">${e.passed ? 'Cheap' : 'Trap'}</span></div>
+          <div class="muted">${e.summary || ''} • ${e.date}</div>
+          <button class="btn btn-del" onclick="delEval(${e.id})">Remove</button>
+        </div>`).join('');
+    }
+
+    function saveThesis() {
+      const ticker = document.getElementById('th-tick').value.trim().toUpperCase();
+      const sentence = document.getElementById('th-sent').value.trim();
+      const t1 = document.getElementById('th-t1').value.trim();
+      const t2 = document.getElementById('th-t2').value.trim();
+      if (!ticker || !sentence || !t1) return alert('Enter ticker, thesis, and Trigger #1.');
+      const list = getStore('eisman_theses', []);
+      list.unshift({ id: Date.now(), ticker, sentence, t1, b1: false, t2, b2: false });
+      setStore('eisman_theses', list);
+      renderApp();
+    }
+
+    function togTrig(id, n) {
+      const list = getStore('eisman_theses', []);
+      const item = list.find(x => x.id === id);
+      if (item) {
+        if (n === 1) item.b1 = !item.b1;
+        if (n === 2) item.b2 = !item.b2;
+        setStore('eisman_theses', list);
+        renderTheses();
+      }
+    }
+
+    function delThesis(id) {
+      setStore('eisman_theses', getStore('eisman_theses', []).filter(x => x.id !== id));
+      renderTheses();
+    }
+
+    function renderTheses() {
+      const list = getStore('eisman_theses', []);
+      document.getElementById('th-list').innerHTML = list.map(t => {
+        const sell = t.b1 || t.b2;
+        const t2Block = t.t2
+          ? `<label class="chk"><input type="checkbox" ${t.b2 ? 'checked' : ''} onchange="togTrig(${t.id},2)" /> <span class="${t.b2 ? 'breached' : ''}">Trigger 2: ${t.t2}</span></label>`
+          : '';
+        return `
+          <div class="saved" style="${sell ? 'border-color:var(--danger);' : ''}">
+            <div class="row"><strong>${t.ticker}</strong><span class="pill ${sell ? 'p-red' : 'p-green'}">${sell ? 'SELL TRIGGERED' : 'THESIS INTACT'}</span></div>
+            <p class="muted">"${t.sentence}"</p>
+            <label class="chk"><input type="checkbox" ${t.b1 ? 'checked' : ''} onchange="togTrig(${t.id},1)" /> <span class="${t.b1 ? 'breached' : ''}">Trigger 1: ${t.t1}</span></label>
+            ${t2Block}
+            <button class="btn btn-del" onclick="delThesis(${t.id})">Delete Position</button>
+          </div>`;
+      }).join('');
+    }
+
+    init();
+  </script>
+</body>
+</html>
