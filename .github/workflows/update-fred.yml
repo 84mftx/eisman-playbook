@@ -1,0 +1,60 @@
+name: Update FRED Data
+
+on:
+  schedule:
+    - cron: '0 22 * * 1-5' # Weekdays 22:00 UTC (after US bond close)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-fred:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Fetch FRED series & write JSON
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p data
+
+          fetch_latest() {
+            local series_id="$1"
+            local val
+            val=$(curl -fsSL "https://api.stlouisfed.org/fred/series/observations?series_id=${series_id}&api_key=${FRED_API_KEY}&file_type=json&sort_order=desc&limit=10" \
+              | jq -r '[.observations[] | select(.value != "." and .value != "")] | .[0].value // empty')
+            if [ -z "$val" ]; then
+              echo "No valid observation for $series_id" >&2
+              exit 1
+            fi
+            echo "$val"
+          }
+
+          TBILL=$(fetch_latest "DGS3MO")
+          HY=$(fetch_latest "BAMLH0A0HYM2")
+          UPDATED=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+          jq -n \
+            --argjson tbill "$TBILL" \
+            --argjson hy "$HY" \
+            --arg updated "$UPDATED" \
+            '{
+              tBill3M: $tbill,
+              highYieldSpread: $hy,
+              updatedAt: $updated,
+              source: "FRED (DGS3MO, BAMLH0A0HYM2)"
+            }' > data/fred.json.tmp
+
+          mv data/fred.json.tmp data/fred.json
+
+      - name: Commit updated data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/fred.json
+          git diff --staged --quiet || git commit -m "chore: update FRED rates"
+          git push
