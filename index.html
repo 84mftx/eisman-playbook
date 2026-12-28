@@ -527,7 +527,7 @@
             <h2 class="card-title">API Keys &amp; Data Sources</h2>
             <p class="card-desc">Keys stay strictly inside your browser's local storage on this device—never uploaded or shared.</p>
           </div>
-          <span id="apiTabCountBadge" class="badge">0 / 3 Keys Active</span>
+          <span id="apiTabCountBadge" class="badge">0 / 2 Keys Active</span>
         </div>
 
         <div class="api-card">
@@ -558,27 +558,10 @@
 
         <div class="api-card">
           <div class="api-card-top">
-            <strong>3. FRED — St. Louis Fed (Macro &amp; T-Bill Rates)</strong>
-            <a class="api-link" href="https://fred.stlouisfed.org/docs/api/api_key.html" target="_blank" rel="noopener noreferrer">Get Free Key &#8599;</a>
+            <strong>3. FRED Macro Snapshot (Zero Key Needed)</strong>
           </div>
-          <p class="api-desc">Pulls live 3-Month T-Bill yields (DGS3MO) and High-Yield Credit Spreads (BAMLH0A0HYM2) into the Macro Risk &amp; DCA tabs.</p>
-          <div class="row-nowrap">
-            <input id="fredKeyInput" type="password" placeholder="Paste 32-char FRED API key..." />
-            <button type="button" onclick="saveKeys()">Save</button>
-          </div>
-          <div id="fredKeyStatus" class="api-status">Status: Not configured</div>
-        </div>
-
-        <div class="api-card">
-          <div class="api-card-top">
-            <strong>Optional: Custom CORS Proxy Base URL (FRED)</strong>
-          </div>
-          <p class="api-desc">GitHub Pages blocks direct browser requests to api.stlouisfed.org. Leave blank to use the built-in proxy fallback, or enter your own Cloudflare Worker URL (e.g., https://your-worker.workers.dev/?url=).</p>
-          <div class="row-nowrap">
-            <input id="fredProxyInput" type="text" placeholder="Optional: https://your-worker.workers.dev/?url=" />
-            <button type="button" onclick="saveKeys()">Save</button>
-          </div>
-          <div id="fredProxyStatus" class="api-status">Status: Using built-in multi-proxy fallback</div>
+          <p class="api-desc">3-Month T-Bill yields (DGS3MO) and High-Yield Credit Spreads (BAMLH0A0HYM2) are automatically served from <code>./data/fred.json</code> via GitHub Actions.</p>
+          <span class="badge green">Active Automatically</span>
         </div>
 
         <div class="api-card">
@@ -700,16 +683,12 @@
         if (m && m[1]) fmp = decodeURIComponent(m[1]).trim();
       }
       const finnhub = safeGet('eisman_finnhub_key');
-      const fred = safeGet('eisman_fred_key');
-      const fredProxy = safeGet('eisman_fred_proxy');
 
       if (fmp) {
         safeSet('eisman_fmp_key', fmp);
         document.getElementById('fmpKeyInput').value = fmp;
       }
       if (finnhub) document.getElementById('finnhubKeyInput').value = finnhub;
-      if (fred) document.getElementById('fredKeyInput').value = fred;
-      if (fredProxy) document.getElementById('fredProxyInput').value = fredProxy;
 
       updateKeyStatusUI();
     }
@@ -717,13 +696,9 @@
     function saveKeys() {
       const finnhub = document.getElementById('finnhubKeyInput').value.trim();
       const fmp = document.getElementById('fmpKeyInput').value.trim();
-      const fred = document.getElementById('fredKeyInput').value.trim();
-      const fredProxy = document.getElementById('fredProxyInput').value.trim();
 
       finnhub ? safeSet('eisman_finnhub_key', finnhub) : safeRemove('eisman_finnhub_key');
       fmp ? safeSet('eisman_fmp_key', fmp) : safeRemove('eisman_fmp_key');
-      fred ? safeSet('eisman_fred_key', fred) : safeRemove('eisman_fred_key');
-      fredProxy ? safeSet('eisman_fred_proxy', fredProxy) : safeRemove('eisman_fred_proxy');
 
       updateKeyStatusUI();
     }
@@ -732,13 +707,11 @@
       ['eisman_finnhub_key', 'eisman_fmp_key', 'eisman_api_key', 'fmp_api_key', 'FMP_API_KEY', 'eisman_fred_key', 'eisman_fred_proxy'].forEach(safeRemove);
       document.getElementById('finnhubKeyInput').value = '';
       document.getElementById('fmpKeyInput').value = '';
-      document.getElementById('fredKeyInput').value = '';
-      document.getElementById('fredProxyInput').value = '';
       updateKeyStatusUI();
     }
 
     function toggleKeyVisibility() {
-      ['finnhubKeyInput', 'fmpKeyInput', 'fredKeyInput'].forEach(id => {
+      ['finnhubKeyInput', 'fmpKeyInput'].forEach(id => {
         const el = document.getElementById(id);
         el.type = el.type === 'password' ? 'text' : 'password';
       });
@@ -747,21 +720,16 @@
     function updateKeyStatusUI() {
       const finnhub = safeGet('eisman_finnhub_key');
       const fmp = safeGet('eisman_fmp_key');
-      const fred = safeGet('eisman_fred_key');
-      const fredProxy = safeGet('eisman_fred_proxy');
 
       let count = 0;
       if (finnhub) count++;
       if (fmp) count++;
-      if (fred) count++;
 
       document.getElementById('finnhubKeyStatus').textContent = finnhub ? 'Status: Saved (' + finnhub.slice(0, 4) + '••••)' : 'Status: Not configured';
       document.getElementById('fmpKeyStatus').textContent = fmp ? 'Status: Saved (' + fmp.slice(0, 4) + '••••)' : 'Status: Not configured';
-      document.getElementById('fredKeyStatus').textContent = fred ? 'Status: Saved (' + fred.slice(0, 4) + '••••)' : 'Status: Not configured';
-      document.getElementById('fredProxyStatus').textContent = fredProxy ? 'Status: Custom proxy configured' : 'Status: Using built-in multi-proxy fallback';
 
       const badge = document.getElementById('apiTabCountBadge');
-      badge.textContent = count + ' / 3 Keys Active';
+      badge.textContent = count + ' / 2 Keys Active';
       badge.className = count > 0 ? 'badge green' : 'badge';
 
       const pill = document.getElementById('headerKeyStatus');
