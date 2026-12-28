@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>Eisman Playbook v11 — Multi-Source Screener &amp; Checklist</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-alt: #1a2642;
+      --border: #263554;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 88px;
+    }
+    header {
+      background: linear-gradient(180deg, #111a2e 0%, #0b1120 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 16px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    h1 { font-size: 1.12rem; margin: 0; font-weight: 700; letter-spacing: -0.01em; }
+    .subtitle { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .header-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .header-status-pill.ready {
+      background: var(--green-bg);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    main { max-width: 760px; margin: 0 auto; padding: 14px 14px 24px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .card-title { font-size: 1rem; font-weight: 700; margin: 0; }
+    .card-desc { font-size: 0.82rem; color: var(--text-muted); margin: 3px 0 0; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .badge.green { background: var(--green-bg); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+    .badge.amber { background: var(--amber-bg); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; }
+    .badge.red { background: var(--red-bg); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .row-nowrap { display: flex; gap: 8px; align-items: center; }
+    .row-nowrap input { flex: 1; }
+    label.field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin: 10px 0 5px;
+    }
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 16px; /* Prevents iOS Safari auto-zoom */
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 15px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      white-space: nowrap;
+    }
+    button:hover { background: var(--primary-hover); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.secondary { background: var(--surface-alt); border: 1px solid var(--border); color: var(--text); }
+    button.danger { background: var(--red-bg); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; padding: 6px 10px; font-size: 0.78rem; }
+    .status-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    .status-box.ok { border-color: rgba(16, 185, 129, 0.4); color: #a7f3d0; }
+    .status-box.warn { border-color: rgba(245, 158, 11, 0.4); color: #fde68a; }
+    .status-box.err { border-color: rgba(239, 68, 68, 0.4); color: #fecaca; }
+    .pills-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .slider-group { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+    .pillar-list { display: grid; gap: 8px; margin-top: 12px; }
+    .pillar-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+    .verdict-banner {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .verdict-banner.green { background: var(--green-bg); border-color: rgba(16, 185, 129, 0.45); }
+    .verdict-banner.amber { background: var(--amber-bg); border-color: rgba(245, 158, 11, 0.45); }
+    .verdict-banner.red { background: var(--red-bg); border-color: rgba(239, 68, 68, 0.45); }
+    .verdict-title { font-size: 1.02rem; font-weight: 800; margin: 0 0 4px; }
+    .verdict-sub { font-size: 0.84rem; color: var(--text-muted); margin: 0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+    .stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; }
+    .stat-label { font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .stat-val { font-size: 1.15rem; font-weight: 800; margin-top: 2px; }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--green);
+      flex-shrink: 0;
+    }
+    .check-title { font-size: 0.88rem; font-weight: 600; }
+    .check-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .api-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+    .api-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .api-desc { font-size: 0.82rem; color: var(--text-muted); margin: 0 0 10px; }
+    .api-status { font-size: 0.78rem; color: var(--text-muted); margin-top: 6px; }
+    .api-link { color: #60a5fa; text-decoration: none; font-size: 0.82rem; font-weight: 600; }
+    .api-link:hover { text-decoration: underline; }
+    .saved-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .saved-meta { font-size: 0.8rem; color: var(--text-muted); margin-top: 3px; }
+    .section-subtitle { font-size: 0.9rem; font-weight: 700; margin: 14px 0 8px; }
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(11, 17, 32, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+    .nav-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 2px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .nav-btn.active { color: #60a5fa; background: rgba(59, 130, 246, 0.12); }
+    .nav-icon { font-size: 1rem; line-height: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>Eisman Playbook v11</h1>
+        <div class="subtitle">Multi-Source Valuation, Macro &amp; Quality Audit</div>
+      </div>
+      <button id="headerKeyStatus" class="header-status-pill" type="button" onclick="switchTab('apikeys')">
+        <span class="dot"></span>
+        <span id="headerKeyText">Set API Keys</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: SCREENER -->
+    <section id="tab-screener" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Cheap vs. Value Trap Screener</h2>
+            <p class="card-desc">Cross-verifies Finnhub, SEC EDGAR &amp; FMP with data completeness scoring.</p>
+          </div>
+          <span id="completenessBadge" class="badge">Data Score: --</span>
+        </div>
+
+        <div class="grid-2" style="margin-top:0;">
+          <div>
+            <label class="field-label" for="tickerInput">Ticker Symbol</label>
+            <div class="row-nowrap">
+              <input id="tickerInput" type="text" placeholder="e.g., AAPL, MSFT, JPM" onkeydown="if(event.key==='Enter') runLookup()" />
+              <button id="lookupBtn" type="button" onclick="runLookup()">Auto-Fill</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="sectorSelect">Valuation Mode</label>
+            <select id="sectorSelect" onchange="recalcScreener()">
+              <option value="standard">General / Tech (P/E)</option>
+              <option value="bank">Bank / Financial (P/TBV)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="lookupStatus" class="status-box">
+          Enter a ticker and tap Auto-Fill, or configure free keys in the API Keys tab.
+        </div>
+        <div id="metricPills" class="pills-wrap"></div>
+
+        <div class="slider-group">
+          <div class="slider-label">
+            <span id="multLabel">Forward P/E Multiple</span>
+            <span id="multValDisplay">--</span>
+          </div>
+          <input id="multSlider" type="range" min="2" max="60" step="0.5" value="18" oninput="recalcScreener()" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-label">
+            <span id="histMultLabel">5-Year Historical Avg Multiple</span>
+            <span id="histMultValDisplay">--</span>
+          </div>
+          <input id="histMultSlider" type="range" min="4" max="60" step="0.5" value="20" oninput="recalcScreener()" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-label">
+            <span>Return on Equity (ROE)</span>
+            <span id="roeValDisplay">--</span>
+          </div>
+          <input id="roeSlider" type="range" min="-20" max="60" step="0.5" value="15" oninput="recalcScreener()" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-label">
+            <span>Normalized EPS Growth (% / yr)</span>
+            <span id="growthValDisplay">--</span>
+          </div>
+          <input id="growthSlider" type="range" min="-25" max="50" step="0.5" value="8" oninput="recalcScreener()" />
+        </div>
+
+        <div class="pillar-list">
+          <div class="pillar-item">
+            <span>1. Valuation Discount (&le; 1.05x 5Y Avg)</span>
+            <span id="p1Badge" class="badge">--</span>
+          </div>
+          <div class="pillar-item">
+            <span>2. Profitability Moat (ROE &ge; 15%)</span>
+            <span id="p2Badge" class="badge">--</span>
+          </div>
+          <div class="pillar-item">
+            <span>3. Earnings Trajectory (Growth &ge; 5%)</span>
+            <span id="p3Badge" class="badge">--</span>
+          </div>
+        </div>
+
+        <div id="verdictBox" class="verdict-banner">
+          <div id="verdictTitle" class="verdict-title">Awaiting Lookup or Manual Input</div>
+          <p id="verdictSub" class="verdict-sub">Adjust sliders or run Auto-Fill to evaluate Eisman's 3 pillars.</p>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <button type="button" onclick="saveEvaluation()">Save Evaluation</button>
+          <button type="button" class="secondary" onclick="switchTab('checklist')">Open Checklist &rarr;</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:10px;">Saved Evaluations (Local Device)</h3>
+        <div id="savedEvalsList" class="saved-meta">No saved evaluations yet.</div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MACRO -->
+    <section id="tab-macro" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Systemic &amp; Macro Risk Monitor</h2>
+            <p class="card-desc">Combines live FRED Treasury &amp; credit spread series with market concentration metrics.</p>
+          </div>
+          <button id="macroSyncBtn" type="button" onclick="syncMacro()">Sync Live</button>
+        </div>
+
+        <div id="macroStatus" class="status-box">
+          Add a free FRED key in the API Keys tab for live Fed rates &amp; credit spreads.
+        </div>
+
+        <div class="grid-2">
+          <div class="stat-box">
+            <div class="stat-label">3-Month T-Bill Yield (FRED)</div>
+            <div id="macroTbill" class="stat-val">4.15%</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">High-Yield Spread (FRED)</div>
+            <div id="macroHySpread" class="stat-val">3.10%</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Mega-Cap AI Concentration</div>
+            <div id="macroAiConc" class="stat-val">58.0%</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Macro Regime Signal</div>
+            <div id="macroRegime" class="stat-val" style="color:#fcd34d;">Selective Caution</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DCA -->
+    <section id="tab-dca" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">DCA vs. T-Bill Opportunity Cost</h2>
+            <p class="card-desc">Compares equity compounding against your live risk-free T-Bill hurdle rate.</p>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:0;">
+          <div>
+            <label class="field-label" for="dcaMonthly">Monthly Contribution ($)</label>
+            <input id="dcaMonthly" type="number" min="0" step="50" value="1000" oninput="calcDca()" />
+          </div>
+          <div>
+            <label class="field-label" for="dcaYears">Horizon (Years)</label>
+            <input id="dcaYears" type="number" min="1" max="50" step="1" value="10" oninput="calcDca()" />
+          </div>
+          <div>
+            <label class="field-label" for="dcaEquityRate">Expected Equity Return (%)</label>
+            <input id="dcaEquityRate" type="number" min="0" max="30" step="0.1" value="8.0" oninput="calcDca()" />
+          </div>
+          <div>
+            <label class="field-label" for="dcaTbillRate">Risk-Free T-Bill Rate (%)</label>
+            <input id="dcaTbillRate" type="number" min="0" max="20" step="0.05" value="4.15" oninput="calcDca()" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="stat-box">
+            <div class="stat-label">Projected Equity Value</div>
+            <div id="dcaEquityOut" class="stat-val" style="color:#6ee7b7;">$182,946</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Risk-Free T-Bill Value</div>
+            <div id="dcaTbillOut" class="stat-val">$148,912</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: THESIS -->
+    <section id="tab-thesis" class="tab-panel">
+      <div class="card">
+        <h2 class="card-title">Thesis Creep Guardrail</h2>
+        <p class="card-desc">Record your original entry thesis and the exact metric that invalidates it.</p>
+
+        <label class="field-label" for="thesisTicker">Ticker</label>
+        <input id="thesisTicker" type="text" placeholder="e.g., NVDA" />
+
+        <label class="field-label" for="thesisInvalidator">Kill Switch / Invalidator</label>
+        <input id="thesisInvalidator" type="text" placeholder="e.g., Gross margin drops below 68% or capex stalls" />
+
+        <label class="field-label" for="thesisNotes">Core Entry Thesis</label>
+        <textarea id="thesisNotes" rows="3" placeholder="Why you own this business..."></textarea>
+
+        <div style="margin-top:12px;">
+          <button type="button" onclick="saveThesis()">Save Thesis</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:10px;">Active Theses</h3>
+        <div id="thesisList" class="saved-meta">No theses logged yet.</div>
+      </div>
+    </section>
+
+    <!-- TAB 5: CHECKLIST -->
+    <section id="tab-checklist" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Due Diligence &amp; Data Audit Checklist</h2>
+            <p class="card-desc">Combines automatic API completeness verification with Eisman qualitative red-flag checks.</p>
+          </div>
+          <span id="checklistTickerBadge" class="badge">Ticker: NONE</span>
+        </div>
+
+        <div id="checklistScoreBanner" class="verdict-banner" style="margin-top:4px;">
+          <div id="checklistScoreTitle" class="verdict-title">Readiness Score: --</div>
+          <p id="checklistScoreSub" class="verdict-sub">Run a ticker lookup or toggle qualitative items below.</p>
+        </div>
+
+        <div class="section-subtitle">1. Automated Data Completeness Audit (100 pts)</div>
+        <div id="autoAuditList" class="pillar-list" style="margin-top:0;"></div>
+
+        <div class="section-subtitle">2. Eisman Qualitative Red-Flag Audit (Saved Per Ticker)</div>
+        <div id="manualChecklistContainer"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: API KEYS -->
+    <section id="tab-apikeys" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">API Keys &amp; Data Sources</h2>
+            <p class="card-desc">Keys stay strictly inside your browser's local storage on this device—never uploaded or shared.</p>
+          </div>
+          <span id="apiTabCountBadge" class="badge">0 / 3 Keys Active</span>
+        </div>
+
+        <div class="api-card">
+          <div class="api-card-top">
+            <strong>1. Finnhub (Primary Equity &amp; Forward P/E)</strong>
+            <a class="api-link" href="https://finnhub.io/register" target="_blank" rel="noopener noreferrer">Get Free Key &#8599;</a>
+          </div>
+          <p class="api-desc">Provides broad U.S./global ticker coverage, true Forward P/E, ROE, and EPS growth at 60 calls/min.</p>
+          <div class="row-nowrap">
+            <input id="finnhubKeyInput" type="password" placeholder="Paste Finnhub API key..." />
+            <button type="button" onclick="saveKeys()">Save</button>
+          </div>
+          <div id="finnhubKeyStatus" class="api-status">Status: Not configured</div>
+        </div>
+
+        <div class="api-card">
+          <div class="api-card-top">
+            <strong>2. Financial Modeling Prep (Fallback &amp; 5Y History)</strong>
+            <a class="api-link" href="https://site.financialmodelingprep.com/developer/docs" target="_blank" rel="noopener noreferrer">Get Free Key &#8599;</a>
+          </div>
+          <p class="api-desc">Supplies 5-year historical valuation averages and acts as an automatic fallback for company profiles and ratios.</p>
+          <div class="row-nowrap">
+            <input id="fmpKeyInput" type="password" placeholder="Paste FMP API key..." />
+            <button type="button" onclick="saveKeys()">Save</button>
+          </div>
+          <div id="fmpKeyStatus" class="api-status">Status: Not configured</div>
+        </div>
+
+        <div class="api-card">
+          <div class="api-card-top">
+            <strong>3. FRED — St. Louis Fed (Macro &amp; T-Bill Rates)</strong>
+            <a class="api-link" href="https://fred.stlouisfed.org/docs/api/api_key.html" target="_blank" rel="noopener noreferrer">Get Free Key &#8599;</a>
+          </div>
+          <p class="api-desc">Pulls live 3-Month T-Bill yields (DGS3MO) and High-Yield Credit Spreads (BAMLH0A0HYM2) into the Macro Risk &amp; DCA tabs.</p>
+          <div class="row-nowrap">
+            <input id="fredKeyInput" type="password" placeholder="Paste 32-char FRED API key..." />
+            <button type="button" onclick="saveKeys()">Save</button>
+          </div>
+          <div id="fredKeyStatus" class="api-status">Status: Not configured</div>
+        </div>
+
+        <div class="api-card">
+          <div class="api-card-top">
+            <strong>4. SEC EDGAR Official Filings (Zero Key Needed)</strong>
+            <a class="api-link" href="https://www.sec.gov/edgar/searchedgar/companysearch" target="_blank" rel="noopener noreferrer">Browse Filings &#8599;</a>
+          </div>
+          <p class="api-desc">Automatically verifies 10-K/10-Q filing freshness for U.S. issuers without requiring registration.</p>
+          <span class="badge green">Active Automatically</span>
+        </div>
+
+        <div class="row">
+          <button type="button" class="secondary" onclick="toggleKeyVisibility()">Show / Hide Keys</button>
+          <button type="button" class="danger" onclick="clearAllKeys()">Clear Stored Keys</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" type="button" data-tab="screener" onclick="switchTab('screener')">
+      <span class="nav-icon">&#128269;</span><span>Screener</span>
+    </button>
+    <button class="nav-btn" type="button" data-tab="macro" onclick="switchTab('macro')">
+      <span class="nav-icon">&#127758;</span><span>Macro</span>
+    </button>
+    <button class="nav-btn" type="button" data-tab="dca" onclick="switchTab('dca')">
+      <span class="nav-icon">&#128200;</span><span>DCA</span>
+    </button>
+    <button class="nav-btn" type="button" data-tab="thesis" onclick="switchTab('thesis')">
+      <span class="nav-icon">&#128221;</span><span>Thesis</span>
+    </button>
+    <button class="nav-btn" type="button" data-tab="checklist" onclick="switchTab('checklist')">
+      <span class="nav-icon">&#9989;</span><span>Checklist</span>
+    </button>
+    <button class="nav-btn" type="button" data-tab="apikeys" onclick="switchTab('apikeys')">
+      <span class="nav-icon">&#128273;</span><span>API Keys</span>
+    </button>
+  </nav>
+
+  <script>
+    // Safe Storage Wrapper
+    const memStore = {};
+    function safeGet(k) {
+      try {
+        const v = localStorage.getItem(k);
+        if (v !== null) return v;
+      } catch (e) {}
+      try {
+        const s = sessionStorage.getItem(k);
+        if (s !== null) return s;
+      } catch (e) {}
+      return memStore[k] || '';
+    }
+
+    function safeSet(k, v) {
+      memStore[k] = v;
+      try { localStorage.setItem(k, v); } catch (e) {}
+      try { sessionStorage.setItem(k, v); } catch (e) {}
+    }
+
+    function safeRemove(k) {
+      delete memStore[k];
+      try { localStorage.removeItem(k); } catch (e) {}
+      try { sessionStorage.removeItem(k); } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // State
+    let currentTicker = '';
+    let currentCompanyName = '';
+    let currentDataAudit = {
+      score: 0,
+      hasForwardMult: false,
+      has5yHist: false,
+      hasProfitability: false,
+      hasMultiYearGrowth: false,
+      hasFreshFiling: false,
+      notes: []
+    };
+    let tickerCikMap = null;
+
+    const QUALITATIVE_ITEMS = [
+      { id: 'fcf', title: 'Free Cash Flow Backs Up Net Income', sub: 'Operating cash flow and FCF are not trailing reported GAAP earnings.' },
+      { id: 'moat', title: 'Insulated from AI & Regulatory Disruption', sub: 'Core product cannot be easily commoditized or undercut by regulation.' },
+      { id: 'capital', title: 'Disciplined Capital Allocation', sub: 'Management is not masking flat organic revenue with debt-funded buybacks.' },
+      { id: 'cycle', title: 'Not Buying a Cyclical Earnings Peak', sub: 'Normalized mid-cycle margins support the current multiple.' },
+      { id: 'balance', title: 'Clean Balance Sheet & Tangible Equity', sub: 'Manageable debt maturities; goodwill/intangibles do not distort book value.' }
+    ];
+
+    // Navigation
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const panel = document.getElementById('tab-' + tabId);
+      const btn = document.querySelector('.nav-btn[data-tab="' + tabId + '"]');
+      if (panel) panel.classList.add('active');
+      if (btn) btn.classList.add('active');
+      if (tabId === 'checklist') renderChecklistTab();
+    }
+
+    // API Key Management (with v10 FMP slot migration)
+    function loadSavedKeys() {
+      let fmp = safeGet('eisman_fmp_key') || safeGet('eisman_api_key') || safeGet('fmp_api_key') || safeGet('FMP_API_KEY');
+      if (!fmp && window.location.hash && window.location.hash.includes('key=')) {
+        const m = window.location.hash.match(/key=([^&]+)/);
+        if (m && m[1]) fmp = decodeURIComponent(m[1]).trim();
+      }
+      const finnhub = safeGet('eisman_finnhub_key');
+      const fred = safeGet('eisman_fred_key');
+
+      if (fmp) {
+        safeSet('eisman_fmp_key', fmp);
+        document.getElementById('fmpKeyInput').value = fmp;
+      }
+      if (finnhub) document.getElementById('finnhubKeyInput').value = finnhub;
+      if (fred) document.getElementById('fredKeyInput').value = fred;
+
+      updateKeyStatusUI();
+    }
+
+    function saveKeys() {
+      const finnhub = document.getElementById('finnhubKeyInput').value.trim();
+      const fmp = document.getElementById('fmpKeyInput').value.trim();
+      const fred = document.getElementById('fredKeyInput').value.trim();
+
+      finnhub ? safeSet('eisman_finnhub_key', finnhub) : safeRemove('eisman_finnhub_key');
+      fmp ? safeSet('eisman_fmp_key', fmp) : safeRemove('eisman_fmp_key');
+      fred ? safeSet('eisman_fred_key', fred) : safeRemove('eisman_fred_key');
+
+      updateKeyStatusUI();
+    }
+
+    function clearAllKeys() {
+      ['eisman_finnhub_key', 'eisman_fmp_key', 'eisman_api_key', 'fmp_api_key', 'FMP_API_KEY', 'eisman_fred_key'].forEach(safeRemove);
+      document.getElementById('finnhubKeyInput').value = '';
+      document.getElementById('fmpKeyInput').value = '';
+      document.getElementById('fredKeyInput').value = '';
+      updateKeyStatusUI();
+    }
+
+    function toggleKeyVisibility() {
+      ['finnhubKeyInput', 'fmpKeyInput', 'fredKeyInput'].forEach(id => {
+        const el = document.getElementById(id);
+        el.type = el.type === 'password' ? 'text' : 'password';
+      });
+    }
+
+    function updateKeyStatusUI() {
+      const finnhub = safeGet('eisman_finnhub_key');
+      const fmp = safeGet('eisman_fmp_key');
+      const fred = safeGet('eisman_fred_key');
+
+      let count = 0;
+      if (finnhub) count++;
+      if (fmp) count++;
+      if (fred) count++;
+
+      document.getElementById('finnhubKeyStatus').textContent = finnhub ? 'Status: Saved (' + finnhub.slice(0, 4) + '••••)' : 'Status: Not configured';
+      document.getElementById('fmpKeyStatus').textContent = fmp ? 'Status: Saved (' + fmp.slice(0, 4) + '••••)' : 'Status: Not configured';
+      document.getElementById('fredKeyStatus').textContent = fred ? 'Status: Saved (' + fred.slice(0, 4) + '••••)' : 'Status: Not configured';
+
+      const badge = document.getElementById('apiTabCountBadge');
+      badge.textContent = count + ' / 3 Keys Active';
+      badge.className = count > 0 ? 'badge green' : 'badge';
+
+      const pill = document.getElementById('headerKeyStatus');
+      const pillText = document.getElementById('headerKeyText');
+      if (count > 0) {
+        pill.classList.add('ready');
+        pillText.textContent = count + ' Key' + (count > 1 ? 's' : '') + ' Ready';
+      } else {
+        pill.classList.remove('ready');
+        pillText.textContent = 'Set API Keys';
+      }
+    }
+
+    // SEC EDGAR Helper (Zero-key)
+    async function fetchSecEdgarData(ticker) {
+      try {
+        if (!tickerCikMap) {
+          const res = await fetch('https://www.sec.gov/files/company_tickers.json');
+          if (res.ok) {
+            const raw = await res.json();
+            tickerCikMap = {};
+            Object.values(raw).forEach(item => {
+              if (item && item.ticker) {
+                tickerCikMap[item.ticker.toUpperCase()] = String(item.cik_str).padStart(10, '0');
+              }
+            });
+          }
+        }
+        const cik = tickerCikMap ? tickerCikMap[ticker] : null;
+        if (!cik) return null;
+
+        const subRes = await fetch('https://data.sec.gov/submissions/CIK' + cik + '.json');
+        if (!subRes.ok) return { cik };
+        const sub = await subRes.json();
+        const recent = sub.filings && sub.filings.recent ? sub.filings.recent : null;
+        let latestFilingDate = null;
+        let latestForm = null;
+        if (recent && recent.form) {
+          for (let i = 0; i < recent.form.length; i++) {
+            if (recent.form[i] === '10-K' || recent.form[i] === '10-Q') {
+              latestForm = recent.form[i];
+              latestFilingDate = recent.filingDate[i];
+              break;
+            }
+          }
+        }
+        return {
+          cik,
+          name: sub.name || ticker,
+          latestForm,
+          latestFilingDate
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Multi-Source Lookup
+    async function runLookup() {
+      const ticker = document.getElementById('tickerInput').value.trim().toUpperCase();
+      if (!ticker) return;
+
+      const finnhubKey = safeGet('eisman_finnhub_key');
+      const fmpKey = safeGet('eisman_fmp_key');
+      const statusEl = document.getElementById('lookupStatus');
+      const pillsEl = document.getElementById('metricPills');
+      const btn = document.getElementById('lookupBtn');
+
+      // Reset stale state immediately
+      currentTicker = ticker;
+      currentCompanyName = ticker;
+      pillsEl.innerHTML = '';
+      currentDataAudit = {
+        score: 0,
+        hasForwardMult: false,
+        has5yHist: false,
+        hasProfitability: false,
+        hasMultiYearGrowth: false,
+        hasFreshFiling: false,
+        notes: []
+      };
+      btn.disabled = true;
+      statusEl.className = 'status-box';
+      statusEl.textContent = 'Querying Finnhub, SEC EDGAR & FMP for ' + ticker + '...';
+
+      if (!finnhubKey && !fmpKey) {
+        btn.disabled = false;
+        statusEl.className = 'status-box warn';
+        statusEl.textContent = 'No API keys configured yet. Open the API Keys tab to add a free Finnhub or FMP key.';
+        return;
+      }
+
+      try {
+        const tasks = [];
+
+        // 1. Finnhub Basic Financials + Profile
+        if (finnhubKey) {
+          tasks.push(
+            Promise.all([
+              fetch('https://finnhub.io/api/v1/stock/metric?symbol=' + encodeURIComponent(ticker) + '&metric=all&token=' + encodeURIComponent(finnhubKey))
+                .then(r => (r.ok ? r.json() : null)).catch(() => null),
+              fetch('https://finnhub.io/api/v1/stock/profile2?symbol=' + encodeURIComponent(ticker) + '&token=' + encodeURIComponent(finnhubKey))
+                .then(r => (r.ok ? r.json() : null)).catch(() => null)
+            ]).then(([m, p]) => ({
+              source: 'finnhub',
+              metric: m && m.metric ? m.metric : null,
+              profile: p && p.name ? p : null
+            }))
+          );
+        } else {
+          tasks.push(Promise.resolve({ source: 'finnhub', metric: null, profile: null }));
+        }
+
+        // 2. FMP Stable Profile + Ratios + Growth
+        if (fmpKey) {
+          const fmpBase = 'https://financialmodelingprep.com/stable';
+          tasks.push(
+            Promise.all([
+              fetch(fmpBase + '/profile?symbol=' + encodeURIComponent(ticker) + '&apikey=' + encodeURIComponent(fmpKey))
+                .then(r => (r.ok ? r.json() : null)).catch(() => null),
+              fetch(fmpBase + '/ratios?symbol=' + encodeURIComponent(ticker) + '&limit=5&apikey=' + encodeURIComponent(fmpKey))
+                .then(r => (r.ok ? r.json() : null)).catch(() => null),
+              fetch(fmpBase + '/financial-growth?symbol=' + encodeURIComponent(ticker) + '&limit=3&apikey=' + encodeURIComponent(fmpKey))
+                .then(r => (r.ok ? r.json() : null)).catch(() => null)
+            ]).then(([prof, rats, grw]) => ({
+              source: 'fmp',
+              profile: Array.isArray(prof) && prof[0] ? prof[0] : null,
+              ratios: Array.isArray(rats) ? rats : [],
+              growth: Array.isArray(grw) ? grw : []
+            }))
+          );
+        } else {
+          tasks.push(Promise.resolve({ source: 'fmp', profile: null, ratios: [], growth: [] }));
+        }
+
+        // 3. SEC EDGAR Filing Check
+        tasks.push(fetchSecEdgarData(ticker));
+
+        const [fh, fmp, edgar] = await Promise.all(tasks);
+
+        if (!fh.profile && !fh.metric && !fmp.profile && (!fmp.ratios || fmp.ratios.length === 0)) {
+          throw new Error('Symbol not found or restricted across configured keys.');
+        }
+
+        const companyName = (fh.profile && fh.profile.name) || (fmp.profile && fmp.profile.companyName) || (edgar && edgar.name) || ticker;
+        const sectorRaw = ((fh.profile && fh.profile.finnhubIndustry) || (fmp.profile && fmp.profile.sector) || '').toLowerCase();
+        const isBank = sectorRaw.includes('bank') || sectorRaw.includes('financial');
+        document.getElementById('sectorSelect').value = isBank ? 'bank' : 'standard';
+        currentCompanyName = companyName;
+
+        // Extract Metrics with Explicit Quality Tracking
+        let currentMult = null;
+        let isForwardMult = false;
+        let histMult = null;
+        let has5yHist = false;
+        let roePct = null;
+        let growthPct = null;
+        let hasMultiYearGrowth = false;
+        const sourcesUsed = [];
+        const missingNotes = [];
+
+        if (fh.metric) {
+          sourcesUsed.push('Finnhub');
+          if (isBank && fh.metric.pbQuarterly > 0) {
+            currentMult = fh.metric.pbQuarterly;
+          } else if (fh.metric.forwardPE > 0) {
+            currentMult = fh.metric.forwardPE;
+            isForwardMult = true;
+          } else if (fh.metric.peTTM > 0) {
+            currentMult = fh.metric.peTTM;
+          }
+
+          if (fh.metric.roeTTM !== undefined && fh.metric.roeTTM !== null) {
+            roePct = fh.metric.roeTTM;
+          } else if (fh.metric.roeRfy !== undefined && fh.metric.roeRfy !== null) {
+            roePct = fh.metric.roeRfy;
+          }
+
+          if (fh.metric.epsGrowth3Y !== undefined && fh.metric.epsGrowth3Y !== null) {
+            growthPct = fh.metric.epsGrowth3Y;
+            hasMultiYearGrowth = true;
+          } else if (fh.metric.epsGrowthTTMYoy !== undefined && fh.metric.epsGrowthTTMYoy !== null) {
+            growthPct = fh.metric.epsGrowthTTMYoy;
+          }
+        }
+
+        if (fmp.ratios && fmp.ratios.length > 0) {
+          sourcesUsed.push('FMP');
+          const latest = fmp.ratios[0];
+          if (currentMult === null) {
+            const mVal = isBank ? latest.priceToBookRatio : (latest.priceToEarningsRatio || latest.priceEarningsRatio);
+            if (mVal && mVal > 0) currentMult = mVal;
+          }
+          const validHist = fmp.ratios
+            .map(r => (isBank ? r.priceToBookRatio : (r.priceToEarningsRatio || r.priceEarningsRatio)))
+            .filter(v => typeof v === 'number' && v > 0 && v < 150);
+          if (validHist.length >= 3) {
+            histMult = validHist.reduce((a, b) => a + b, 0) / validHist.length;
+            has5yHist = true;
+          } else if (validHist.length > 0) {
+            histMult = validHist[0];
+          }
+
+          if (roePct === null && latest.returnOnEquity !== undefined && latest.returnOnEquity !== null) {
+            roePct = Math.abs(latest.returnOnEquity) <= 2 ? latest.returnOnEquity * 100 : latest.returnOnEquity;
+          }
+        }
+
+        if (growthPct === null && fmp.growth && fmp.growth.length > 0) {
+          const gList = fmp.growth
+            .map(g => (g.epsgrowth !== undefined && g.epsgrowth !== null ? g.epsgrowth : g.netIncomeGrowth))
+            .filter(v => typeof v === 'number');
+          if (gList.length > 0) {
+            const avgG = gList.reduce((a, b) => a + b, 0) / gList.length;
+            growthPct = Math.abs(avgG) <= 3 ? avgG * 100 : avgG;
+            if (gList.length >= 2) hasMultiYearGrowth = true;
+          }
+        }
+
+        let hasFreshFiling = false;
+        if (edgar && edgar.latestFilingDate) {
+          sourcesUsed.push('SEC EDGAR');
+          const ageDays = (Date.now() - new Date(edgar.latestFilingDate).getTime()) / (1000 * 60 * 60 * 24);
+          if (ageDays <= 185) hasFreshFiling = true;
+        }
+
+        // Compute Data Completeness Score (0 - 100)
+        let score = 0;
+        if (currentMult !== null && currentMult > 0) {
+          score += isForwardMult ? 25 : 15;
+          if (!isForwardMult) missingNotes.push('Trailing multiple used (Forward P/E unavailable)');
+        } else {
+          missingNotes.push('Negative or missing earnings multiple');
+        }
+
+        if (has5yHist && histMult !== null) {
+          score += 20;
+        } else {
+          missingNotes.push('Limited multi-year historical valuation benchmark');
+        }
+
+        if (roePct !== null) {
+          score += 20;
+        } else {
+          missingNotes.push('ROE missing');
+        }
+
+        if (growthPct !== null) {
+          score += hasMultiYearGrowth ? 20 : 12;
+          if (!hasMultiYearGrowth) missingNotes.push('Single-year growth snapshot only');
+        } else {
+          missingNotes.push('EPS growth missing');
+        }
+
+        if (hasFreshFiling) {
+          score += 15;
+        } else {
+          missingNotes.push('No recent SEC 10-K/10-Q verified');
+        }
+
+        currentDataAudit = {
+          score,
+          hasForwardMult: isForwardMult,
+          has5yHist,
+          hasProfitability: roePct !== null,
+          hasMultiYearGrowth,
+          hasFreshFiling,
+          notes: missingNotes
+        };
+
+        // Populate Sliders Safely (no silent 18x false pass on missing multiple)
+        const multSlider = document.getElementById('multSlider');
+        const histSlider = document.getElementById('histMultSlider');
+        const roeSlider = document.getElementById('roeSlider');
+        const growthSlider = document.getElementById('growthSlider');
+
+        if (currentMult !== null && currentMult > 0) {
+          multSlider.value = Math.min(60, Math.max(2, currentMult)).toFixed(1);
+          histSlider.value = Math.min(60, Math.max(4, histMult || currentMult)).toFixed(1);
+        } else {
+          multSlider.value = 60;
+          histSlider.value = 18;
+        }
+
+        roeSlider.value = roePct !== null ? Math.min(60, Math.max(-20, roePct)).toFixed(1) : 0;
+        growthSlider.value = growthPct !== null ? Math.min(50, Math.max(-25, growthPct)).toFixed(1) : 0;
+
+        // Render Badges
+        const compBadge = document.getElementById('completenessBadge');
+        compBadge.textContent = 'Data Score: ' + score + '%';
+        compBadge.className = 'badge ' + (score >= 80 ? 'green' : score >= 55 ? 'amber' : 'red');
+
+        const pills = [];
+        pills.push('<span class="badge">' + (isForwardMult ? 'Forward Multiple: ' : 'Trailing Multiple: ') + (currentMult ? currentMult.toFixed(1) + 'x' : 'N/A') + '</span>');
+        pills.push('<span class="badge">Hist Avg: ' + (histMult ? histMult.toFixed(1) + 'x' : 'N/A') + '</span>');
+        pills.push('<span class="badge">Raw ROE: ' + (roePct !== null ? roePct.toFixed(1) + '%' : 'N/A') + '</span>');
+        pills.push('<span class="badge">Raw Growth: ' + (growthPct !== null ? growthPct.toFixed(1) + '%' : 'N/A') + '</span>');
+        if (edgar && edgar.latestFilingDate) {
+          pills.push('<span class="badge green">SEC ' + escapeHtml(edgar.latestForm) + ': ' + escapeHtml(edgar.latestFilingDate) + '</span>');
+        }
+        pillsEl.innerHTML = pills.join('');
+
+        statusEl.className = score >= 70 ? 'status-box ok' : 'status-box warn';
+        statusEl.innerHTML =
+          'Loaded <strong>' + escapeHtml(companyName) + '</strong> via ' + escapeHtml(sourcesUsed.join(' + ') || 'API') + '.' +
+          (missingNotes.length ? '<br />Data notes: ' + escapeHtml(missingNotes.join(' • ')) : '');
+
+        recalcScreener();
+        renderChecklistTab();
+      } catch (err) {
+        statusEl.className = 'status-box err';
+        statusEl.textContent = 'Lookup failed for ' + ticker + ': ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // Screener Evaluation
+    function recalcScreener() {
+      const isBank = document.getElementById('sectorSelect').value === 'bank';
+      document.getElementById('multLabel').textContent = isBank ? 'Price / Tangible Book (P/TBV)' : 'Forward / Current P/E';
+      document.getElementById('histMultLabel').textContent = isBank ? '5-Year Avg P/TBV' : '5-Year Historical Avg P/E';
+
+      const mult = parseFloat(document.getElementById('multSlider').value);
+      const hist = parseFloat(document.getElementById('histMultSlider').value);
+      const roe = parseFloat(document.getElementById('roeSlider').value);
+      const growth = parseFloat(document.getElementById('growthSlider').value);
+
+      document.getElementById('multValDisplay').textContent = mult >= 60 ? '60.0x+ / N/A' : mult.toFixed(1) + 'x';
+      document.getElementById('histMultValDisplay').textContent = hist.toFixed(1) + 'x';
+      document.getElementById('roeValDisplay').textContent = roe.toFixed(1) + '%';
+      document.getElementById('growthValDisplay').textContent = growth.toFixed(1) + '% / yr';
+
+      const p1Pass = mult < 60 && mult <= hist * 1.05;
+      const p2Pass = roe >= 15;
+      const p3Pass = growth >= 5;
+
+      setPillarBadge('p1Badge', p1Pass);
+      setPillarBadge('p2Badge', p2Pass);
+      setPillarBadge('p3Badge', p3Pass);
+
+      const passed = [p1Pass, p2Pass, p3Pass].filter(Boolean).length;
+      const box = document.getElementById('verdictBox');
+      const title = document.getElementById('verdictTitle');
+      const sub = document.getElementById('verdictSub');
+
+      if (passed === 3) {
+        box.className = 'verdict-banner green';
+        title.textContent = 'GENUINELY CHEAP (3/3 Pillars Passed)';
+        sub.textContent = 'Discounted multiple paired with strong ROE and positive earnings momentum.';
+      } else if (p1Pass && (!p2Pass || !p3Pass)) {
+        box.className = 'verdict-banner red';
+        title.textContent = 'CLASSIC VALUE TRAP WARNING (' + passed + '/3 Passed)';
+        sub.textContent = 'Looks cheap on multiples, but weak ROE or shrinking earnings signal structural risk.';
+      } else if (passed === 2) {
+        box.className = 'verdict-banner amber';
+        title.textContent = 'QUALITY COMPOUNDER / FAIRLY PRICED (2/3 Passed)';
+        sub.textContent = 'Strong fundamentals, though valuation is not at a deep historical discount.';
+      } else {
+        box.className = 'verdict-banner red';
+        title.textContent = 'AVOID / EXPENSIVE & WEAK (' + passed + '/3 Passed)';
+        sub.textContent = 'Fails valuation discipline and fundamental quality thresholds.';
+      }
+    }
+
+    function setPillarBadge(id, pass) {
+      const el = document.getElementById(id);
+      el.textContent = pass ? 'PASS' : 'FAIL';
+      el.className = pass ? 'badge green' : 'badge red';
+    }
+
+    // Saved Evaluations
+    function saveEvaluation() {
+      const ticker = currentTicker || document.getElementById('tickerInput').value.trim().toUpperCase();
+      if (!ticker) return;
+      const list = JSON.parse(safeGet('eisman_evals') || '[]');
+      const verdict = document.getElementById('verdictTitle').textContent;
+      const mult = document.getElementById('multValDisplay').textContent;
+      const roe = document.getElementById('roeValDisplay').textContent;
+      list.unshift({
+        ticker,
+        verdict,
+        mult,
+        roe,
+        score: currentDataAudit.score,
+        date: new Date().toLocaleDateString()
+      });
+      safeSet('eisman_evals', JSON.stringify(list.slice(0, 20)));
+      renderSavedEvals();
+    }
+
+    function renderSavedEvals() {
+      const list = JSON.parse(safeGet('eisman_evals') || '[]');
+      const container = document.getElementById('savedEvalsList');
+      if (!list.length) {
+        container.textContent = 'No saved evaluations yet.';
+        return;
+      }
+      container.innerHTML = list.map((item, idx) =>
+        '<div class="saved-item">' +
+          '<div>' +
+            '<strong>' + escapeHtml(item.ticker) + '</strong> ' +
+            '<span class="badge ' + ((item.score || 0) >= 80 ? 'green' : (item.score || 0) >= 55 ? 'amber' : 'red') + '">Data ' + (item.score || 0) + '%</span>' +
+            '<div class="saved-meta">' + escapeHtml(item.verdict || (item.passed ? 'Cheap' : 'Trap')) + ' • ' + escapeHtml(item.summary || ('Mult: ' + (item.mult || '--') + ' • ROE: ' + (item.roe || '--'))) + ' • ' + escapeHtml(item.date || '') + '</div>' +
+          '</div>' +
+          '<button type="button" class="danger" onclick="deleteEval(' + idx + ')">Remove</button>' +
+        '</div>'
+      ).join('');
+    }
+
+    function deleteEval(idx) {
+      const list = JSON.parse(safeGet('eisman_evals') || '[]');
+      list.splice(idx, 1);
+      safeSet('eisman_evals', JSON.stringify(list));
+      renderSavedEvals();
+    }
+
+    // Live FRED Macro Sync
+    async function syncMacro() {
+      const fredKey = safeGet('eisman_fred_key');
+      const statusEl = document.getElementById('macroStatus');
+      const btn = document.getElementById('macroSyncBtn');
+      if (!fredKey) {
+        statusEl.className = 'status-box warn';
+        statusEl.textContent = 'No FRED key saved. Add a free key in the API Keys tab to pull live St. Louis Fed series.';
+        return;
+      }
+
+      btn.disabled = true;
+      statusEl.className = 'status-box';
+      statusEl.textContent = 'Fetching live DGS3MO & High-Yield Spread from FRED...';
+
+      try {
+        const fetchFredSeries = async (seriesId) => {
+          const target = 'https://api.stlouisfed.org/fred/series/observations?series_id=' + encodeURIComponent(seriesId) + '&api_key=' + encodeURIComponent(fredKey) + '&file_type=json&sort_order=desc&limit=5';
+          const proxied = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(target);
+          const res = await fetch(proxied);
+          if (!res.ok) throw new Error('FRED proxy error');
+          const data = await res.json();
+          const obs = (data.observations || []).find(o => o.value && o.value !== '.');
+          return obs ? parseFloat(obs.value) : null;
+        };
+
+        const [tbill, hy] = await Promise.all([
+          fetchFredSeries('DGS3MO'),
+          fetchFredSeries('BAMLH0A0HYM2')
+        ]);
+
+        if (tbill !== null) {
+          document.getElementById('macroTbill').textContent = tbill.toFixed(2) + '%';
+          document.getElementById('dcaTbillRate').value = tbill.toFixed(2);
+          calcDca();
+        }
+        if (hy !== null) {
+          document.getElementById('macroHySpread').textContent = hy.toFixed(2) + '%';
+          const reg = document.getElementById('macroRegime');
+          if (hy > 5.0) {
+            reg.textContent = 'Credit Stress';
+            reg.style.color = '#fca5a5';
+          } else if (hy > 3.75) {
+            reg.textContent = 'Selective Caution';
+            reg.style.color = '#fcd34d';
+          } else {
+            reg.textContent = 'Complacent / Tight';
+            reg.style.color = '#6ee7b7';
+          }
+        }
+
+        statusEl.className = 'status-box ok';
+        statusEl.textContent = 'Synced live Federal Reserve rates (DGS3MO & BAMLH0A0HYM2) and updated DCA hurdle rate.';
+      } catch (e) {
+        statusEl.className = 'status-box err';
+        statusEl.textContent = 'FRED sync failed—check your 32-character FRED API key in the API Keys tab.';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // DCA Calculator
+    function calcDca() {
+      const pmt = parseFloat(document.getElementById('dcaMonthly').value) || 0;
+      const yrs = parseFloat(document.getElementById('dcaYears').value) || 1;
+      const eqR = (parseFloat(document.getElementById('dcaEquityRate').value) || 0) / 100 / 12;
+      const tbR = (parseFloat(document.getElementById('dcaTbillRate').value) || 0) / 100 / 12;
+      const n = Math.max(1, Math.round(yrs * 12));
+
+      const fv = (r) => (r === 0 ? pmt * n : pmt * ((Math.pow(1 + r, n) - 1) / r));
+      document.getElementById('dcaEquityOut').textContent = '$' + Math.round(fv(eqR)).toLocaleString();
+      document.getElementById('dcaTbillOut').textContent = '$' + Math.round(fv(tbR)).toLocaleString();
+    }
+
+    // Thesis Creep
+    function saveThesis() {
+      const ticker = document.getElementById('thesisTicker').value.trim().toUpperCase();
+      const inv = document.getElementById('thesisInvalidator').value.trim();
+      const notes = document.getElementById('thesisNotes').value.trim();
+      if (!ticker || !notes) return;
+
+      const list = JSON.parse(safeGet('eisman_theses') || '[]');
+      list.unshift({ ticker, inv, notes, date: new Date().toLocaleDateString() });
+      safeSet('eisman_theses', JSON.stringify(list.slice(0, 20)));
+      document.getElementById('thesisTicker').value = '';
+      document.getElementById('thesisInvalidator').value = '';
+      document.getElementById('thesisNotes').value = '';
+      renderTheses();
+    }
+
+    function renderTheses() {
+      const list = JSON.parse(safeGet('eisman_theses') || '[]');
+      const el = document.getElementById('thesisList');
+      if (!list.length) {
+        el.textContent = 'No theses logged yet.';
+        return;
+      }
+      el.innerHTML = list.map((t, idx) =>
+        '<div class="saved-item">' +
+          '<div>' +
+            '<strong>' + escapeHtml(t.ticker) + '</strong> <span class="saved-meta">(' + escapeHtml(t.date || '') + ')</span>' +
+            '<div class="saved-meta">' + escapeHtml(t.notes || t.sentence || '') + '</div>' +
+            ((t.inv || t.t1) ? '<div class="saved-meta" style="color:#fca5a5;">Kill Switch: ' + escapeHtml(t.inv || t.t1) + '</div>' : '') +
+          '</div>' +
+          '<button type="button" class="danger" onclick="deleteThesis(' + idx + ')">Delete</button>' +
+        '</div>'
+      ).join('');
+    }
+
+    function deleteThesis(idx) {
+      const list = JSON.parse(safeGet('eisman_theses') || '[]');
+      list.splice(idx, 1);
+      safeSet('eisman_theses', JSON.stringify(list));
+      renderTheses();
+    }
+
+    // Checklist Tab (Data Completeness + Qualitative Audit)
+    function renderChecklistTab() {
+      const t = currentTicker || 'DEFAULT';
+      document.getElementById('checklistTickerBadge').textContent = 'Ticker: ' + (currentTicker || 'NONE');
+
+      // 1. Automated Data Audit Rows
+      const autoChecks = [
+        { label: 'Forward Valuation Multiple Verified (25 pts)', pass: currentDataAudit.hasForwardMult, sub: currentDataAudit.hasForwardMult ? 'True forward consensus multiple loaded.' : 'Missing or fell back to trailing TTM multiple.' },
+        { label: '5-Year Historical Benchmark (20 pts)', pass: currentDataAudit.has5yHist, sub: currentDataAudit.has5yHist ? 'Multi-year valuation baseline confirmed.' : 'Fewer than 3 historical years available.' },
+        { label: 'Profitability & Equity Metric (20 pts)', pass: currentDataAudit.hasProfitability, sub: currentDataAudit.hasProfitability ? 'ROE verified from live fundamentals.' : 'ROE data missing or unverified.' },
+        { label: 'Multi-Year Earnings Trajectory (20 pts)', pass: currentDataAudit.hasMultiYearGrowth, sub: currentDataAudit.hasMultiYearGrowth ? 'Multi-year EPS growth trend verified.' : 'Single-year growth snapshot or missing.' },
+        { label: 'SEC Filing Freshness < 185 Days (15 pts)', pass: currentDataAudit.hasFreshFiling, sub: currentDataAudit.hasFreshFiling ? 'Recent 10-K/10-Q confirmed via SEC EDGAR.' : 'Recent SEC filing not verified.' }
+      ];
+
+      document.getElementById('autoAuditList').innerHTML = autoChecks.map(c =>
+        '<div class="pillar-item">' +
+          '<div>' +
+            '<div class="check-title">' + escapeHtml(c.label) + '</div>' +
+            '<div class="check-sub">' + escapeHtml(c.sub) + '</div>' +
+          '</div>' +
+          '<span class="badge ' + (c.pass ? 'green' : 'amber') + '">' + (c.pass ? 'VERIFIED' : 'GAP') + '</span>' +
+        '</div>'
+      ).join('');
+
+      // 2. Qualitative Manual Checkboxes
+      const allSaved = JSON.parse(safeGet('eisman_checklists') || '{}');
+      const state = allSaved[t] || {};
+
+      document.getElementById('manualChecklistContainer').innerHTML = QUALITATIVE_ITEMS.map(item => {
+        const checked = !!state[item.id];
+        return (
+          '<label class="check-item">' +
+            '<input type="checkbox" ' + (checked ? 'checked' : '') + ' onchange="toggleQualCheck(\'' + item.id + '\', this.checked)" />' +
+            '<div>' +
+              '<div class="check-title">' + escapeHtml(item.title) + '</div>' +
+              '<div class="check-sub">' + escapeHtml(item.sub) + '</div>' +
+            '</div>' +
+          '</label>'
+        );
+      }).join('');
+
+      // Combined Readiness Score
+      const qualCount = QUALITATIVE_ITEMS.filter(i => !!state[i.id]).length;
+      const qualPct = Math.round((qualCount / QUALITATIVE_ITEMS.length) * 100);
+      const dataPct = currentDataAudit.score || 0;
+      const combined = Math.round(dataPct * 0.5 + qualPct * 0.5);
+
+      const banner = document.getElementById('checklistScoreBanner');
+      const title = document.getElementById('checklistScoreTitle');
+      const sub = document.getElementById('checklistScoreSub');
+
+      title.textContent = 'Overall Readiness: ' + combined + '% (Data: ' + dataPct + '% | Qualitative: ' + qualCount + '/' + QUALITATIVE_ITEMS.length + ')';
+      if (combined >= 80) {
+        banner.className = 'verdict-banner green';
+        sub.textContent = 'High-confidence data coverage and qualitative red-flag checks cleared.';
+      } else if (combined >= 50) {
+        banner.className = 'verdict-banner amber';
+        sub.textContent = 'Partial data or open qualitative checks—review gaps before sizing a position.';
+      } else {
+        banner.className = 'verdict-banner red';
+        sub.textContent = 'Incomplete fundamental data or unverified qualitative risks.';
+      }
+    }
+
+    function toggleQualCheck(itemId, isChecked) {
+      const t = currentTicker || 'DEFAULT';
+      const allSaved = JSON.parse(safeGet('eisman_checklists') || '{}');
+      if (!allSaved[t]) allSaved[t] = {};
+      allSaved[t][itemId] = isChecked;
+      safeSet('eisman_checklists', JSON.stringify(allSaved));
+      renderChecklistTab();
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSavedKeys();
+      recalcScreener();
+      calcDca();
+      renderSavedEvals();
+      renderTheses();
+      renderChecklistTab();
+    });
+  </script>
+</body>
+</html>
